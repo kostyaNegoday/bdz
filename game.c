@@ -8,38 +8,38 @@ static int activeplayer(const player *player) {
 
 static int playersCurrent(game *game){
     int count =0;
-    for (int i = 0; i<game->numPlayers; ++i){
+    for (int i=0; i<game->numPlayers; ++i){
         if (!game->players[i].toomuch) ++count;
     }
     return count;
 }
 
 int bestScore(game *game){
-    if (game == NULL || game->players == NULL) return -1;
-    int best = -1;
-    for (int i = 0; i<game->numPlayers; ++i){
+    if (game == NULL||game->players == NULL) return -1;
+    int best =-1;
+    for (int i =0; i<game->numPlayers; ++i){
         if (!game->players[i].toomuch){
-            int score = handscore(&game->players[i].hand);
-            if (score >best) best = score;
+            int score =handscore(&game->players[i].hand);
+            if (score >best)best = score;
         }
     }
     return best;
 }
 
 int gameRoundWinner (game *game, int index){
-    if (game == NULL || game->players == NULL || index < 0 || index >= game->numPlayers) return 0;
+    if (game == NULL|| game->players == NULL||index < 0 || index >= game->numPlayers) return 0;
     player *player = &game->players[index];
     int best = bestScore(game);
-    return best >=0 && !player->toomuch && handscore(&player->hand) == best;
+    return best >=0 && !player->toomuch&&handscore(&player->hand) == best;
 }
 
 static void finishRound(game *game){
-    for (int i =0; i<game->numPlayers;i++){
+    for (int i=0;i<game->numPlayers;i++){
         if (gameRoundWinner(game,i)) ++game->players[i].wins;
     }
     game->phase = ROUNDOVER;
     game->currentPlayer = -1;
-    for (int i = 0; i< game->numPlayers;i++){
+    for (int i =0; i< game->numPlayers;i++){
         if (game->players[i].wins >= MAXWINS){
             game->phase = GAMEOVER;
         }
@@ -53,7 +53,7 @@ static void turn(game *game, int prev){
         return;
     }
 
-    for (int offset = 1; offset<=game->numPlayers; ++offset){
+    for (int offset=1; offset<=game->numPlayers; ++offset){
         int index = (prev + offset) % game->numPlayers;
         if (activeplayer(&game->players[index])){
             game->currentPlayer = index;
@@ -64,7 +64,7 @@ static void turn(game *game, int prev){
 }
 
 static player *currentActivePlayer(game *game){
-    if (game == NULL || !gameValidate(game) || game->phase != PLAYING){
+    if (game == NULL||!gameValidate(game) || game->phase != PLAYING){
         return NULL;
     }
     return &game->players[game->currentPlayer];
@@ -72,7 +72,7 @@ static player *currentActivePlayer(game *game){
 
 void gameDestroy (game *g){
     if (g == NULL) return;
-    if (g->players !=NULL) {
+    if (g->players!=NULL) {
         for (int i =0; i< g->numPlayers; i++){
             handclear(&g->players[i].hand);
         }

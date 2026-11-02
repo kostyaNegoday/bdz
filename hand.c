@@ -29,21 +29,21 @@ int handscore(hand *hand) {
         score += 11;
         ace++;
        } else if (value >=10) {
-        score += 10;
+        score +=10;
        } else {
-        score += value;
+        score+= value;
        }
     }
     while (score > 21 && ace > 0) {
-        score -= 10;
+        score-= 10;
         ace--;
     }
     return score;
 }   
 
 CardNode *handtakeall(hand *hand) {
-    if (hand == NULL) return NULL;
-    CardNode *head = hand->head;
+    if (hand==NULL)return NULL;
+    CardNode *head =hand->head;
     handinit(hand);
     return head;
 }

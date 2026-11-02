@@ -37,7 +37,7 @@ int gameStand(game *game);
 int gameShuffle(game *game);
 int gameNextround(game *game);
 int bestScore(game *game);
-int gameRoundWinner(game *game, int index);
+int gameRoundWinner(game *game,int index);
 int gameValidate(game *game);
 void gameDestroy(game *game);
 
