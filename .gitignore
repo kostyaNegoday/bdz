@@ -1,0 +1,6 @@
+build/
+game21
+*.save
+*.save.tmp
+*.dSYM/
+core
