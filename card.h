@@ -5,6 +5,8 @@
 #define RANKCOUNT 13
 typedef struct {
     int id;
+    int rank;
+    int suit;
 } card;
 
 typedef struct CardNode {
@@ -16,8 +18,8 @@ int validcard(card card);
 int rank(card card); 
 int suit(card card); 
 int cardsort(card c, card c1);
-const char *cardrankname(card card);
-const char *cardsuitname(card card);
+char *cardrankname(card card);
+char *cardsuitname(card card);
 CardNode *createCardNode(card card);
 void freeCardNode(CardNode *node);
 

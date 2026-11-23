@@ -2,11 +2,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int activeplayer(const player *player) {
+int activeplayer(player *player) {
     return !player->enough && !player->toomuch; 
 }
 
-static int playersCurrent(game *game){
+int playersCurrent(game *game){
     int count =0;
     for (int i=0; i<game->numPlayers; ++i){
         if (!game->players[i].toomuch) ++count;
@@ -33,7 +33,7 @@ int gameRoundWinner (game *game, int index){
     return best >=0 && !player->toomuch&&handscore(&player->hand) == best;
 }
 
-static void finishRound(game *game){
+void finishRound(game *game){
     for (int i=0;i<game->numPlayers;i++){
         if (gameRoundWinner(game,i)) ++game->players[i].wins;
     }
@@ -47,7 +47,7 @@ static void finishRound(game *game){
 }
 
 
-static void turn(game *game, int prev){
+void turn(game *game, int prev){
     if(game->deck.count == 0|| playersCurrent(game) <2){
         finishRound(game);
         return;
@@ -63,7 +63,7 @@ static void turn(game *game, int prev){
     finishRound(game);
 }
 
-static player *currentActivePlayer(game *game){
+player *currentActivePlayer(game *game){
     if (game == NULL||!gameValidate(game) || game->phase != PLAYING){
         return NULL;
     }
@@ -156,7 +156,7 @@ int gameNextround(game *g){
     return GAMEOK;
 }
 
-static int checkCardList(CardNode *head, int seen[CARDCOUNT], int sorted, CardNode **last){
+int checkCardList(CardNode *head, int seen[CARDCOUNT], int sorted, CardNode **last){
     int lengh = 0;
     *last = NULL;
     for (CardNode *node = head; node!=NULL; node = node->next){

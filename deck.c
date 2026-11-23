@@ -4,7 +4,7 @@
 int deckinit(deck *deck){
     if (deck == NULL || deck->top !=NULL) return 0;
     for (int id =0; id<CARDCOUNT; ++id){
-        CardNode *node = createCardNode((card){id});
+        CardNode *node = createCardNode((card){id, 0, 0});
         if (node == NULL) {
             deckdestroy(deck);
             return 0;
