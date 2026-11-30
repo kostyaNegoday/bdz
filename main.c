@@ -153,11 +153,11 @@ void manualSave(char *path, game *game){
 
 int main(void){
     srand(time(NULL));
-    game *game = {0};
+    game game = {0};
     char savePath[SAVEPATHCAP];
 
     for (;;){
-        if(game->numPlayers ==0){
+        if (game.numPlayers == 0) {
             puts("\n Игра в 21");
             puts("1 - новый матч, 2 - згрузить сохранение, 0 - выход");
             int choice;
@@ -196,14 +196,14 @@ int main(void){
 
         showState(&game);
         int choice;
-        if (game->phase == GAMEOVER){
+        if (game.phase == GAMEOVER) {
             puts("1 - новый матч, 0 - выход");
             if(!askNum(0,1, &choice)||choice == 0) break;
             gameDestroy(&game);
             continue;
         }
 
-        if(game->phase == ROUNDOVER){
+        if (game.phase == ROUNDOVER) {
             puts("1 - следующий раунд, 2 - сохранить игру, 0 - выход");
             if (!askNum(0,2,&choice)|| choice == 0) break;
             if (choice == 2){
@@ -227,10 +227,13 @@ int main(void){
         switch (choice){
             case 1:
                 res = gameDraw(&game);
+                break;
             case 2:
                 res = gameStand(&game);
+                break;
             case 3:
                 res = gameShuffle(&game);
+                break;
         }
         if (res == GAMEOK){
             autoSave(savePath, &game);
