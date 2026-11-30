@@ -9,6 +9,7 @@ typedef struct {
     int suit;
 } card;
 
+
 typedef struct CardNode {
     card card;
     struct CardNode *next;

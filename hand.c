@@ -7,7 +7,7 @@ void handinit(hand *hand) {
 }
 
 int handsorted(hand *hand, CardNode *node) {
-    if (hand ==  NULL || node == NULL || !validcard(node->card)) return 0;
+    if (hand == NULL|| node== NULL || !validcard(node->card)) return 0;
     CardNode **place = &hand->head;
     while (*place != NULL && cardsort((*place)->card, node->card) < 0) {
         place = &(*place)->next;
