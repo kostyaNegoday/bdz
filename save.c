@@ -112,7 +112,7 @@ int saveLoad(char *path, game *g){
 
     }
 
-    for (int i; ok&&i<loaded.numPlayers;++i){
+    for (int i = 0; ok&&i<loaded.numPlayers;++i){
         player *player = &loaded.players[i];
         ok = inputReadline(file, player->name, MAXNAME)==1&&player->name[0]!='\0'&&strchr(player->name, '\r')==NULL;
         if (ok) ok = readNum(file,0,MAXWINS, &player->wins);
@@ -152,3 +152,4 @@ int saveLoad(char *path, game *g){
     *g = loaded;
     return 1;
 }
+
