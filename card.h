@@ -1,15 +1,18 @@
-#ifndef CARD_H
-#define CARD_H
+#ifndef CARD
+#define CARD
 #define CARDCOUNT 52
 #define SUITCOUNT 4
 #define RANKCOUNT 13
 typedef struct {
     int id;
+    int rank;
+    int suit;
 } card;
 
-typedef struct{
+
+typedef struct CardNode {
     card card;
-    CardNode *next;
+    struct CardNode *next;
 } CardNode;
 
 int validcard(card card);
@@ -20,4 +23,5 @@ char *cardrankname(card card);
 char *cardsuitname(card card);
 CardNode *createCardNode(card card);
 void freeCardNode(CardNode *node);
+
 #endif

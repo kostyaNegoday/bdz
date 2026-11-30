@@ -1,7 +1,8 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
 #include "card.h"
+#include "game.h"
+#include <stdio.h>
+
+
 
 int main(void){
     printf("nachalo\n");
