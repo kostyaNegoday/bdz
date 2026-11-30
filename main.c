@@ -117,6 +117,19 @@ void showState(game *game){
                     first = 0;
                 }
             }
+            putchar('\n');
+        }
+
+        if (game->phase == GAMEOVER){
+            printf("Победители матча: ", stdout);
+            int first = 1;
+            for (int i =0; i< game->numPlayers; ++i){
+                if (game->players[i].wins >= MAXWINS){
+                    printf("%s%s", first ? "" : ", ", game->players[i].name);
+                    first = 0;
+                }
+            }
+            putchar('\n');
         }
     }
 }
