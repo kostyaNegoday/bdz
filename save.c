@@ -41,7 +41,7 @@ int saveMakePath(char *name, char *path, char cap){
 
     }
 
-    snpritnf(path, (size_t)cap, "%s%s",name,EXTENTION);
+    snprintf(path, (size_t)cap, "%s%s", name, EXTENTION);
     return 1;
 }
 
@@ -131,7 +131,7 @@ int saveLoad(char *path, game *g){
 
     if (ok){
         int ch;
-        while ((ch==fgetc(file))!=EOF){
+        while ((ch = fgetc(file)) != EOF) {
             if(!isspace((char)ch)){
                 ok=0;
                 break;
