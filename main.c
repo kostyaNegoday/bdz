@@ -133,7 +133,122 @@ void showState(game *game){
         }
     }
 }
+
+
+void autoSave(char *path, game *game){
+    if(!saveWrite(path, game)){
+        fprintf(stderr, "Не удалось обновить игру %s\n", path);
+    }
+}
+
+void manualSave(char *path, game *game){
+    if(saveWrite(path, game)){
+        printf("Игра сохранена в %s\n", path);
+    }else{
+        puts("Ошибка сохранения");
+    }
+}
+
+
+
 int main(void){
-    printf("nachalo\n");
+    srand(time(NULL));
+    game *game = {0};
+    char savePath[SAVEPATHCAP];
+
+    for (;;){
+        if(game->numPlayers ==0){
+            puts("\n Игра в 21");
+            puts("1 - новый матч, 2 - згрузить сохранение, 0 - выход");
+            int choice;
+            if(!askNum(0,2, &choice)||choice == 0) break;
+            if (choice == 2){
+                if(!askSave(savePath, (int)sizeof savePath)) break;
+                if(!saveLoad(savePath, &game)) puts("Сохранение не найдено");
+                continue;
+            }
+
+            puts("Количество игроков (2-10):");
+            int count;
+            if(!askNum(MINPLAYERS, MAXPLAYERS, &count)) break;
+            char nameStorage[MAXPLAYERS][MAXNAME];
+            char *names[MAXPLAYERS];
+            int compl = 1;
+            for (int i = 0; i< count; ++i){
+                char prompt[64];
+                snprintf(prompt, sizeof prompt, "Имя игрока %d: ", i+1);
+                if(!askText(prompt, nameStorage[i], MAXNAME)){
+                    compl = 0;
+                    break;
+                }
+                names[i] = nameStorage[i];
+            }
+            if(!compl||!askSave(savePath, (int)sizeof savePath)) break;
+            int res = gameNew(&game, names, count);
+            if(res != GAMEOK){
+                puts("Не удалось создать матч");
+                continue;
+            }
+            autoSave(savePath, &game);
+            continue;
+        }
+
+
+        showState(&game);
+        int choice;
+        if (game->phase == GAMEOVER){
+            puts("1 - новый матч, 0 - выход");
+            if(!askNum(0,1, &choice)||choice == 0) break;
+            gameDestroy(&game);
+            continue;
+        }
+
+        if(game->phase == ROUNDOVER){
+            puts("1 - следующий раунд, 2 - сохранить игру, 0 - выход");
+            if (!askNum(0,2,&choice)|| choice == 0) break;
+            if (choice == 2){
+                manualSave(savePath, &game);
+            } else if (gameNextround(&game) == GAMEOK) {
+                autoSave(savePath, &game);
+            } else {
+                puts("Не удалось начать следующий раунд");
+            }
+            continue;
+        }
+
+        puts("1 - вщять карту, 2 - хватит, 3 - перемешать, 4 - сохранить, 0 - выход");
+        if(!askNum(0,4,&choice)||choice == 0) break;
+        if (choice == 4){
+            manualSave(savePath, &game);
+            continue;
+        }
+
+        int res = GAMEFAILED;
+        switch (choice){
+            case 1:
+                res = gameDraw(&game);
+            case 2:
+                res = gameStand(&game);
+            case 3:
+                res = gameShuffle(&game);
+        }
+        if (res == GAMEOK){
+            autoSave(savePath, &game);
+        } else if (res == NOMEMORY){
+            puts("Недостаточно памяти");
+        } else if (res == EMPTYDECK) {
+            puts("В колоде больше нет карт");
+        } else {
+            puts("Этот ход сейчас недопустим");
+        }
+
+
+    }
+    gameDestroy(&game);
+    puts("Игра завершена.");
+
+
+
     return 0;
 }
+
