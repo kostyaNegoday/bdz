@@ -11,7 +11,11 @@ int inputReadline(FILE *stream, char *buffer, int cap){
     if(fgets(buffer,cap,stream)==NULL){
         return feof(stream)?0:-2;
     }
-    if (strchr(buffer, '\n') != NULL) return 1;
+    char *newline = strchr(buffer, '\n');
+    if (newline != NULL) {
+        *newline = '\0';
+        return 1;
+    }
     int ch;
     if (stream == stdin) {
         while ((ch = getchar()) != '\n' && ch != EOF) {

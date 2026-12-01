@@ -92,7 +92,7 @@ void showState(game *game){
         printf("%d. %s - побед: %d; рука: ", i+1, player->name, player->wins);
         showHand(&player->hand);
         if(player->toomuch){
-            fputs("Перебор, вы выбыли!", stdout);
+            fputs("  Перебор, вы выбыли!", stdout);
 
         } else{
             printf("; очки: %d ", handscore(&player->hand));

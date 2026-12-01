@@ -120,7 +120,8 @@ int saveLoad(char *path, game *g){
         if (ok) ok = readNum(file,0,1, &player->toomuch);
         int handCount = 0;
         if(ok) ok = readNum(file, 0,CARDCOUNT, &handCount);
-        for(int j =0; ok&&j<handCount;++i){
+        
+        for (int j = 0; ok && j < handCount; ++j) {
             CardNode *node  =readCardNode(file);
             ok = handsorted(&player->hand, node);
         }

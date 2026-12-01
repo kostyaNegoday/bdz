@@ -29,7 +29,7 @@ char *cardrankname(card card) {
 }
 
 char *cardsuitname(card card) {
-    char *names[SUITCOUNT] = {"Черви", "Бубны", "Крести", "Пики"};
+    char *names[SUITCOUNT] = {"♥", "♦", "♣", "♠"};
     if (!validcard(card)) return "?";
     return names[suit(card)];
 }
