@@ -4,7 +4,9 @@
 #define SAVEFORMAT 2
 #define SAVENAMECAP 32
 #define EXTENTION ".save"
-#define SAVEPATHCAP (SAVENAMECAP+ sizeof EXTENTION)
+#define SAVE_DIR "saves/"
+#define SAVEPATHCAP (sizeof SAVE_DIR -1 + SAVENAMECAP + sizeof EXTENTION)
+
 
 int saveMakePath(char *name, char *path, char cap);
 int saveWrite(char *path, game *game);

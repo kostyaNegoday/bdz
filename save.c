@@ -34,14 +34,17 @@ CardNode *readCardNode(FILE *file){
 int saveMakePath(char *name, char *path, char cap){
     if(name==NULL||path==NULL) return 0;
     size_t lengh = strlen(name);
-    if (lengh ==0||lengh>=SAVENAMECAP||lengh+ sizeof EXTENTION > (size_t)cap) return 0 ;
+    if (lengh == 0 || lengh >= SAVENAMECAP ||
+    sizeof SAVE_DIR - 1 + lengh + sizeof EXTENTION > (size_t)cap) {
+        return 0;
+    }
     for (size_t i = 0; i<lengh;++i){
         char ch = name[i];
         if(!(isalnum(ch)||ch=='_'||ch=='-')) return 0;
 
     }
 
-    snprintf(path, (size_t)cap, "%s%s", name, EXTENTION);
+    snprintf(path, (size_t)cap, "%s%s%s", SAVE_DIR, name, EXTENTION);
     return 1;
 }
 
