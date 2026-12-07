@@ -29,7 +29,7 @@ int inputReadline(FILE *stream, char *buffer, int cap){
 
 int inputParse(char *text, int min, int max, int *outValue){
     if (text==NULL||outValue==NULL||min>max) return 0;
-    while (isspace((unsigned char)*text)) ++text;
+    while (isspace((char)*text)) ++text;
     if(*text=='\0') return 0;
     
     errno = 0;
