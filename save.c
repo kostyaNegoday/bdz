@@ -133,17 +133,17 @@ int saveLoad(char *path, game *g){
 
     }
 
-    if (ok){
+    if (ok) {
         int ch;
-        while ((ch = fgetc(file)) != EOF) {
-            if(!isspace((char)ch)){
-                ok=0;
-                break;
-            }
+        while ((ch = fgetc(file)) != EOF && isspace(ch)) {
         }
-        
-        if(ferror(file)) ok=0;
-
+        if (ch != EOF) {
+            fputs("В конце сохранения есть лишние символы\n", stderr);
+            ok = 0;
+        } else if (ferror(file)) {
+            fputs("Ошибка при чтении сохранения\n", stderr);
+            ok = 0;
+        }
     }
 
     if (fclose(file)!=0) ok =0;

@@ -1,6 +1,8 @@
 #include "deck.h"
 #include <stdlib.h>
 
+
+//инициализация стола, функция создает колоду для конкретного стола
 int deckinit(deck *deck){
     if (deck == NULL || deck->top !=NULL) return 0;
     for (int id =0; id<CARDCOUNT; ++id){
@@ -14,6 +16,8 @@ int deckinit(deck *deck){
     return 1;
 }
 
+
+//берет верхнюю карту из колоды и возвращает указатель на нее
 CardNode *deckdraw(deck *deck) {
     if (deck == NULL ||deck->top == NULL) return NULL;
     CardNode *node = deck->top;
@@ -24,6 +28,8 @@ CardNode *deckdraw(deck *deck) {
     return node;
 }
 
+
+//функция добавляет карты в конец колоды если игрок перебрал карт
 void deckbottom (deck *deck, CardNode *chain){
     if (deck == NULL) return;
     while (chain!=NULL){
@@ -41,6 +47,9 @@ void deckbottom (deck *deck, CardNode *chain){
     }
 }
 
+
+
+//
 int deckshuffle(deck *deck){
     if (deck == NULL) return 0;
     if (deck->count < 2) return 1;
@@ -65,6 +74,8 @@ int deckshuffle(deck *deck){
     return 1;
 }
 
+
+//функция в конце раунда очищает колоду
 void deckdestroy(deck *deck){
     if (deck == NULL) return;
     freeCardNode(deck->top);
