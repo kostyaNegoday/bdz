@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
+//проверяет ввод, записывает его в буффер и возвращает флаг о том успешно ли прошло чтение
 int inputReadline(FILE *stream, char *buffer, int cap) {
     if (stream == NULL || buffer == NULL || cap < 2) {
         fputs("Неверные параметры чтения строки\n", stderr);
@@ -32,6 +33,7 @@ int inputReadline(FILE *stream, char *buffer, int cap) {
     return -2;
 }
 
+//проверяет можно ли принять ввод и возвращает прошел ли он
 int inputParse(char *text, int min, int max, int *outValue){
     if (text==NULL||outValue==NULL||min>max) return 0;
     while (isspace((char)*text)) ++text;

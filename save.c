@@ -5,17 +5,20 @@
 #include<stdlib.h>
 #include <string.h>
 
+//записывает число в файл сохранения
 int writeNum(FILE *file, int number){
     return fprintf(file, "%d\n", number)>=0;
 
 }
 
+//читает число их файла сохранения
 int readNum(FILE *file, int min, int max, int *val){
     char line[128];
     return inputReadline(file, line, (int)sizeof line) == 1 && inputParse(line,min,max,val);
 
 }
 
+//записывает в файл сохранения количество карт и потом айди каждой карты в нодлисте и возвращает то записался ли он корректно
 int writeCardList(FILE *file, int count, CardNode *head){
     int ok = writeNum(file, count);
     for (CardNode *node = head; ok && node != NULL; node = node->next) {
@@ -25,29 +28,37 @@ int writeCardList(FILE *file, int count, CardNode *head){
 
 }
 
+
+//считывает из файла сохранения то что было записано предыдущей функцией и возвращает указатель на нодлист
 CardNode *readCardNode(FILE *file){
     card card;
     if(!readNum(file,0,CARDCOUNT-1, &card.id)) return NULL;
     return createCardNode(card);
 }
 
-int saveMakePath(char *name, char *path, char cap){
-    if(name==NULL||path==NULL) return 0;
-    size_t lengh = strlen(name);
-    if (lengh == 0 || lengh >= SAVENAMECAP ||
-    sizeof SAVE_DIR - 1 + lengh + sizeof EXTENTION > (size_t)cap) {
+
+//берет имя сохранения и собирает из него путь к файлу
+int saveMakePath(char *name, char *path, char cap) {
+    if (name == NULL || path == NULL || cap <= 0) return 0;
+    size_t length = strlen(name);
+    if (length == 0 || length >= SAVENAMECAP) return 0;
+    if (sizeof SAVE_DIR - 1 + length + sizeof EXTENTION > (size_t)cap)
         return 0;
+    for (size_t i = 0; i < length; ++i) {
+        unsigned char ch = (unsigned char)name[i];
+        if (!isalnum(ch) && ch != '_' && ch != '-') return 0;
     }
-    for (size_t i = 0; i<lengh;++i){
-        char ch = name[i];
-        if(!(isalnum(ch)||ch=='_'||ch=='-')) return 0;
-
-    }
-
-    snprintf(path, (size_t)cap, "%s%s%s", SAVE_DIR, name, EXTENTION);
+    strcpy(path, SAVE_DIR);
+    strcat(path, name);
+    strcat(path, EXTENTION);
     return 1;
 }
 
+
+/*записывает в файл сохранения все необходимые сведения об игре:
+заголовок, колво игроков, кто сейчас ходит, айдишники карт в колоде,
+имена игроков и айдишники карт в руке каждого на момент загрузки сохранения
+*/
 int saveWrite(char *path, game *game){
     size_t lengh = strlen(path);
     char *temppat = malloc(lengh+ sizeof ".tmp");
@@ -85,6 +96,11 @@ int saveWrite(char *path, game *game){
 
 }
 
+
+/*
+ссчитывает все поля из файла сохранения и выгружает их в нулевую структуру новосозданной игры
+которая считается актуальной на время загрузки сохранения
+*/
 int saveLoad(char *path, game *g){
     if (path==NULL||g==NULL) return 0;
     FILE *file = fopen(path, "r");
