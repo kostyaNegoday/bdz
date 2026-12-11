@@ -1,11 +1,13 @@
 #include "hand.h"
 #include <stdlib.h>
 
+//инициализация руки игрока
 void handinit(hand *hand) {
     hand->head = NULL;
     hand->count = 0;
 }
 
+//функция добавляет карту в руку игрока но так чтобы они оставались отсор ированными
 int handsorted(hand *hand, CardNode *node) {
     if (hand == NULL|| node== NULL || !validcard(node->card)) return 0;
     CardNode **place = &hand->head;
@@ -18,6 +20,8 @@ int handsorted(hand *hand, CardNode *node) {
     return 1;
 }   
 
+
+//функция возвращает общее количество очков в руке игрока
 int handscore(hand *hand) {
     if (hand == NULL) return 0;
     int score = 0;
@@ -41,6 +45,8 @@ int handscore(hand *hand) {
     return score;
 }   
 
+
+//забирает руку игрока но оставляя нодлист в памяти
 CardNode *handtakeall(hand *hand) {
     if (hand==NULL)return NULL;
     CardNode *head =hand->head;
@@ -48,6 +54,8 @@ CardNode *handtakeall(hand *hand) {
     return head;
 }
 
+
+//очищает в буффере поля руки игрока
 void handclear(hand *hand){
     if (hand ==NULL) return;
     freeCardNode(hand->head);

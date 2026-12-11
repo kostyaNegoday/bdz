@@ -2,10 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+//флаг о том что игрок еще может делать ходы
 int activeplayer(player *player) {
     return !player->enough && !player->toomuch; 
 }
 
+
+//функция считает игроков которые еще не выбили 
 int playersCurrent(game *game){
     int count =0;
     for (int i=0; i<game->numPlayers; ++i){
@@ -14,6 +18,8 @@ int playersCurrent(game *game){
     return count;
 }
 
+
+//функция возвращает самое большое еоличество очков среди игроков
 int bestScore(game *game){
     if (game == NULL||game->players == NULL) return -1;
     int best =-1;
@@ -26,6 +32,8 @@ int bestScore(game *game){
     return best;
 }
 
+
+//возвращает является ли игрок победителем раунда
 int gameRoundWinner (game *game, int index){
     if (game == NULL|| game->players == NULL||index < 0 || index >= game->numPlayers) return 0;
     player *player = &game->players[index];
@@ -33,6 +41,8 @@ int gameRoundWinner (game *game, int index){
     return best >=0 && !player->toomuch&&handscore(&player->hand) == best;
 }
 
+
+//завершает текущий раунд и начисляет победу каждому набравшему большее количество очков
 void finishRound(game *game){
     for (int i=0;i<game->numPlayers;i++){
         if (gameRoundWinner(game,i)) ++game->players[i].wins;
@@ -46,7 +56,7 @@ void finishRound(game *game){
     }
 }
 
-
+//посредстом проверки по activeplayer по массиву плеерс вычисляет чей ход следующий
 void turn(game *game, int prev){
     if(game->deck.count == 0|| playersCurrent(game) <2){
         finishRound(game);
@@ -63,6 +73,7 @@ void turn(game *game, int prev){
     finishRound(game);
 }
 
+//возвращает указатель на игрока чей сейчас ход
 player *currentActivePlayer(game *game){
     if (game == NULL||!gameValidate(game) || game->phase != PLAYING){
         return NULL;
@@ -70,6 +81,7 @@ player *currentActivePlayer(game *game){
     return &game->players[game->currentPlayer];
 }
 
+//освобождает память текущей игры и обнуляет поля ее структуры
 void gameDestroy (game *g){
     if (g == NULL) return;
     if (g->players!=NULL) {
@@ -82,6 +94,7 @@ void gameDestroy (game *g){
     *g = (game){0};
 }
 
+//собирает новую игру и возвращает ее состояние
 int gameNew(game *g, char *names[], int count){
     if (g == NULL || names == NULL || count < MINPLAYERS ||
         count >MAXPLAYERS||g->players !=NULL||g->deck.top !=NULL||
@@ -112,6 +125,8 @@ int gameNew(game *g, char *names[], int count){
     return GAMEOK;
 }
 
+
+//выполняет действие взять карту и возвращает состояние игры которую функция принимает после выполнения действия
 int gameDraw(game *g){
     player *player = currentActivePlayer(g);
     if(player == NULL)return GAMEFAILED;
@@ -129,6 +144,8 @@ int gameDraw(game *g){
     return GAMEOK;
 }
 
+
+//выполняет действие хватит когда игрок не хочет больше брать карт и также возвращает состояние игры после выполненного действия
 int gameStand(game *g){
     player *player = currentActivePlayer(g);
     if(player == NULL) return GAMEFAILED;
@@ -137,12 +154,17 @@ int gameStand(game *g){
     return GAMEOK;
 }
 
-
+//перемешивает карты которые сейчас находятся в колоде
 int gameShuffle(game *g){
     if(g == NULL||!gameValidate(g)||g->phase!=PLAYING) return GAMEFAILED;
     return deckshuffle(&g->deck) ? GAMEOK : NOMEMORY;
 }
 
+
+/*создает новый раунд игры: сначала создает новую игру 
+с нулевыми полями, присваивает ей действующих игроков, их имена и количество
+и коилчество побед, потом очищает старую игру
+*/
 int gameNextround(game *g){
     if (g == NULL||!gameValidate(g)||g->phase!=ROUNDOVER) return GAMEFAILED;
     char *names[MAXPLAYERS];
@@ -156,6 +178,8 @@ int gameNextround(game *g){
     return GAMEOK;
 }
 
+
+//проходит по нодлисту и проверяет что с ними все норм, возвращает количество успешно прошедших проверку карт
 int checkCardList(CardNode *head, int seen[CARDCOUNT], int sorted, CardNode **last){
     int lengh = 0;
     *last = NULL;
@@ -170,6 +194,10 @@ int checkCardList(CardNode *head, int seen[CARDCOUNT], int sorted, CardNode **la
 
 }
 
+/*проверяет что все данные игры корректны: количество карт такое какое должно быть, 
+одной карты не встречается у двух игроков, текущий игрок реально может ходить
+и возвращает статус состояния игры
+*/
 int gameValidate(game *g){
     if (g == NULL||g->players==NULL||g->numPlayers<MINPLAYERS||
     g->numPlayers>MAXPLAYERS||g->phase<PLAYING||

@@ -49,7 +49,7 @@ void deckbottom (deck *deck, CardNode *chain){
 
 
 
-//
+//функция перемешивает колоду
 int deckshuffle(deck *deck){
     if (deck == NULL) return 0;
     if (deck->count < 2) return 1;
