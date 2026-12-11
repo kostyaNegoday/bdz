@@ -8,6 +8,7 @@
 #include <string.h>
 #include <time.h>
 
+//спрашивает от пользователя число на ввод, ввозвращает корректно ли оно ввелось
 int askNum(int min, int max, int*ans){
     char line[128];
     for(;;){
@@ -26,6 +27,8 @@ int askNum(int min, int max, int*ans){
     }
 }
 
+
+//спрашивает от пользователя текст на ввод, обрабатывает его, обрабатывает ошибки и возвращает флаг об успешном или не очень чтении ввода
 int askText(char *pr, char *txt, int cap){
     for(;;){
         fputs(pr, stdout);
@@ -63,6 +66,8 @@ int askText(char *pr, char *txt, int cap){
     }
 }
 
+
+//спрашивает у пользователя имя сохранения
 int askSave(char *path, int cap){
     char name[SAVENAMECAP];
     for(;;){
@@ -72,7 +77,9 @@ int askSave(char *path, int cap){
     }
 }
 
-
+/*
+функция выводит пользователю карты находящиеся у него в руке или сообщает о том что карт не осталось
+*/
 void showHand(hand *hand){
     if(hand->head ==NULL){
         fputs("Не осталось карт", stdout);
@@ -84,6 +91,8 @@ void showHand(hand *hand){
     }
 }
 
+
+//бля если коротко то показывает состояние игры и выводит его в терминал
 void showState(game *game){
     puts("\nИгра в 21");
     printf("Карт в кололде %d\n", game->deck.count);
@@ -135,12 +144,15 @@ void showState(game *game){
 }
 
 
+//автосохранение игры, вызывается в начале каждого раунда, после действия игрока и после создания нового матча
 void autoSave(char *path, game *game){
     if(!saveWrite(path, game)){
         fprintf(stderr, "Не удалось обновить игру %s\n", path);
     }
 }
 
+
+//ручное сохранение игры, вызывается в моменты когда пользователь выбирает сохранить игру
 void manualSave(char *path, game *game){
     if(saveWrite(path, game)){
         printf("Игра сохранена в %s\n", path);
@@ -150,7 +162,12 @@ void manualSave(char *path, game *game){
 }
 
 
-
+/*
+ну это вот мейн, в нем описан вообще весь пользовательский сценарий, 
+действия которые игрок может делать, через мейн тут реализован весь ввод и
+вывод, под которые подвязаный функции из других файлов потому что ну а зачем все пихать в один мейн 
+короче вот такие дела надеюсь всем все понравилось!
+*/
 int main(void){
     srand(time(NULL));
     game game = {0};
