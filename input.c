@@ -6,31 +6,39 @@
 #include <stdio.h>
 #include <string.h>
 
+
+//проверка введенного символа на то является ли он пробелом
+int inputIsSpace(int ch){
+    return ch == ' ' || ch == '/t'||ch == '\n';
+}
+
 //проверяет ввод, записывает его в буффер и возвращает флаг о том успешно ли прошло чтение
 int inputReadline(FILE *stream, char *buffer, int cap) {
     if (stream == NULL || buffer == NULL || cap < 2) {
-        fputs("Неверные параметры чтения строки\n", stderr);
+        puts("Неверные параметры чтения строки\n");
         return -2;
     }
-    if (fgets(buffer, cap, stream) == NULL) {
-        if (feof(stream)) {
-            return 0;
-        }
-        fputs("Ошибка чтения строки\n", stderr);
-        return -2;
-    }
-    char *newline = strchr(buffer, '\n');
-    if (newline != NULL) {
-        *newline = '\0';
-        return 1;
-    }
-    int ch;
-    while ((ch = fgetc(stream)) != '\n' && ch != EOF) {
-    }
+    int used =0;
+    int tooL = 0;
+    int hasNul = 0;
+    char byte;
 
-    if (ch == '\n' || feof(stream)) return 1;
-    fputs("Ошибка при дочитывании строки\n", stderr);
-    return -2;
+    while(fread(&byte, 1, 1, stream)==1){
+        if (byte == '\n'){
+            buffer[used] = '\0';
+            return tooL||hasNul;
+        }
+        if (byte == '\0') hasNul = 1;
+        if (used < cap-1){
+            buffer[used++] = (char)byte;
+        } else {
+            tooL = 1;
+        }
+    }
+    
+    buffer[used] = '\0';
+    return used = 0?0:2;
+
 }
 
 //проверяет можно ли принять ввод и возвращает прошел ли он
