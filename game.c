@@ -1,4 +1,5 @@
 #include "game.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -96,22 +97,24 @@ void gameDestroy (game *g){
 
 //собирает новую игру и возвращает ее состояние
 int gameNew(game *g, char *names[], int count){
-    if (g == NULL || names == NULL || count < MINPLAYERS ||
-        count >MAXPLAYERS||g->players !=NULL||g->deck.top !=NULL||
-        g->numPlayers!=0) return GAMEFAILED;
-    for (int i = 0; i<count;i++){
-        if (names[i] == NULL || strlen(names[i])>=MAXNAME || strpbrk(names[i], "\r\n") != 0) return GAMEFAILED;
+    if (g == NULL || names == NULL || count < MINPLAYERS ||count >MAXPLAYERS||g->players !=NULL||g->deck.top !=NULL||g->numPlayers!=0) return GAMEFAILED;
+    for (int i = 0; i < count; ++i) {
+        if (names[i] == NULL || strlen(names[i]) >= MAXNAME) return GAMEFAILED;
+        for (int j = 0; names[i][j] != '\0'; ++j) {
+            if (names[i][j] == '\r' || names[i][j] == '\n') return GAMEFAILED;
+        }
     }
     game fresh = {0};
-    fresh.players = calloc((size_t)count, sizeof *fresh.players);
+    fresh.players = malloc(count * sizeof *fresh.players);
     if (fresh.players == NULL) return NOMEMORY;
     fresh.numPlayers = count;
     fresh.phase = PLAYING;
     fresh.currentPlayer = 0;
     
-    for (int i = 0; i<count; i++){
-        strcpy(fresh.players[i].name, names[i]);
-        handinit(&fresh.players[i].hand);
+    for (int i = 0; i < count; ++i) {
+        fresh.players[i] = (player){0};
+        snprintf(fresh.players[i].name, sizeof fresh.players[i].name,
+                 "%s", names[i]);
     }
     if (!deckinit(&fresh.deck) || !deckshuffle(&fresh.deck)){
         gameDestroy(&fresh);
@@ -210,11 +213,14 @@ int gameValidate(game *g){
     int active = 0;
     for(int i =0; i<g->numPlayers;++i){
         player *player = &g->players[i];
-        if(memchr(player->name, '\0', MAXNAME)==NULL||
-            player->wins<0||player->wins>MAXWINS||
-            (player->enough!=0&&player->enough!=1)||
-            (player->toomuch!=0&&player->toomuch!=1)||
-            (player->enough&&player->toomuch)) return 0;
+        int end = 0;
+        while (end < MAXNAME && player->name[end] != '\0') ++end;
+        if (end == MAXNAME) return 0;
+
+        if (player->wins < 0 || player->wins > MAXWINS ||
+            (player->enough != 0 && player->enough != 1) ||
+            (player->toomuch != 0 && player->toomuch != 1) ||
+            (player->enough && player->toomuch)) return 0;
         if (player->wins>=MAXWINS) matchWinner = 1;
         if (activeplayer(player)) active = 1;
 

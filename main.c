@@ -2,7 +2,6 @@
 #include "game.h"
 #include "input.h"
 #include "save.h"
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,13 +11,12 @@
 int askNum(int min, int max, int*ans){
     char line[128];
     for(;;){
-        fputs("Ваш выбор: ", stdout);
-        fflush(stdout);
+        puts("Ваш выбор:");
         int res = inputReadline(stdin, line, (int)sizeof line);
 
         if (res ==0) return 0;
         if(res ==-2) {
-            fputs("Ошибка чтения ввода\n", stderr);
+            fprintf(stderr, "Ошибка чтения ввода\n");
             return 0;
 
         }
@@ -31,37 +29,35 @@ int askNum(int min, int max, int*ans){
 //спрашивает от пользователя текст на ввод, обрабатывает его, обрабатывает ошибки и возвращает флаг об успешном или не очень чтении ввода
 int askText(char *pr, char *txt, int cap){
     for(;;){
-        fputs(pr, stdout);
-        fflush(stdout);
+        puts(pr);
         int res = inputReadline(stdin, txt, cap);
         if (res == 0) return 0;
         if (res==-2){
-            fputs("ошибка чтения ввода\n", stderr);
+            fprintf(stderr, "Ошибка чтения ввода\n");
             return 0;
         }
 
         if (res == -1){
-            printf("Переполнение! ввод должен быть не больше %d байт\n", cap-1);
+            fprintf(stdout, "Введите строку до %d байт без нулевых байтов\n",
+                    cap - 1);
             continue;
         }
 
-        int lengh = (int)strlen(txt);
+        int length = (int)strlen(txt);
         int begin = 0;
-        while (begin<lengh && isspace((char)txt[begin])){
-            ++begin;
-        }
+        while (begin < length && inputIsSpace(txt[begin])) ++begin;
+        while (length > begin && inputIsSpace(txt[length - 1])) --length;
 
-        while (lengh>begin && isspace((char)txt[lengh-1])){
-            --lengh;
-
-        }
-
-        txt[lengh] = '\0';
-        if(begin==lengh) {
+        txt[length] = '\0';
+        if (begin == length) {
             puts("Строка не может быть пустой");
             continue;
         }
-        if (begin >0) memmove(txt,txt+begin, (size_t)(lengh-begin +1));
+        if (begin > 0) {
+            for (int i = 0; i <= length - begin; ++i) {
+                txt[i] = txt[i + begin];
+            }
+        }
         return 1;
     }
 }
@@ -82,12 +78,12 @@ int askSave(char *path, int cap){
 */
 void showHand(hand *hand){
     if(hand->head ==NULL){
-        fputs("Не осталось карт", stdout);
+        fprintf(stdout, "Не осталось карт");
         return;
     }
     for (CardNode *node = hand->head; node!=NULL; node = node->next){
-        printf("%s%s", cardrankname(node->card), cardsuitname(node->card));
-        if (node->next!=NULL) fputs(", ", stdout);
+        fprintf(stdout, "%s%s", cardrankname(node->card), cardsuitname(node->card));
+        if (node->next != NULL) fprintf(stdout, ", ");
     }
 }
 
@@ -95,22 +91,24 @@ void showHand(hand *hand){
 //бля если коротко то показывает состояние игры и выводит его в терминал
 void showState(game *game){
     puts("\nИгра в 21");
-    printf("Карт в кололде %d\n", game->deck.count);
+    fprintf(stdout, "Карт в колоде %d\n", game->deck.count);
     for (int i =0;i< game->numPlayers; ++i){
         player *player = &game->players[i];
-        printf("%d. %s - побед: %d; рука: ", i+1, player->name, player->wins);
+        fprintf(stdout, "%d. %s - побед: %d; рука: ",
+                i + 1, player->name, player->wins);
         showHand(&player->hand);
         if(player->toomuch){
-            fputs("  Перебор, вы выбыли!", stdout);
+            fprintf(stdout, "  Перебор, вы выбыли!");
 
         } else{
-            printf("; очки: %d ", handscore(&player->hand));
-            if (player->enough) fputs("; хватит", stdout);
+            fprintf(stdout, "; очки: %d ", handscore(&player->hand));
+            if (player->enough) fprintf(stdout, "; хватит");
         }
-        putchar('\n');
+        puts("");
     }
     if (game->phase == PLAYING){
-        printf("Сейчас ходит: %s\n", game->players[game->currentPlayer].name);
+        fprintf(stdout, "Сейчас ходит: %s\n",
+                game->players[game->currentPlayer].name);
 
     }else{
         int best = bestScore(game);
@@ -118,27 +116,29 @@ void showState(game *game){
             puts("Раунд закончен без победителя");
 
         } else{
-            printf("Победители раунда набравшие %d очков: ", best);
+            fprintf(stdout, "Победители раунда набравшие %d очков: ", best);
             int first = 1;
             for (int i =0; i < game->numPlayers; ++i){
                 if(gameRoundWinner(game, i)){
-                    printf("%s%s", first ? "" : ", ", game->players[i].name);
+                    fprintf(stdout, "%s%s", first ? "" : ", ",
+                            game->players[i].name);
                     first = 0;
                 }
             }
-            putchar('\n');
+            puts("");
         }
 
         if (game->phase == GAMEOVER){
-            printf("Победители матча: ", stdout);
+            fprintf(stdout, "Победители матча: ");
             int first = 1;
             for (int i =0; i< game->numPlayers; ++i){
                 if (game->players[i].wins >= MAXWINS){
-                    printf("%s%s", first ? "" : ", ", game->players[i].name);
+                    fprintf(stdout, "%s%s", first ? "" : ", ",
+                            game->players[i].name);
                     first = 0;
                 }
             }
-            putchar('\n');
+            puts("");
         }
     }
 }
@@ -155,7 +155,7 @@ void autoSave(char *path, game *game){
 //ручное сохранение игры, вызывается в моменты когда пользователь выбирает сохранить игру
 void manualSave(char *path, game *game){
     if(saveWrite(path, game)){
-        printf("Игра сохранена в %s\n", path);
+        fprintf(stdout, "Игра сохранена в %s\n", path);
     }else{
         puts("Ошибка сохранения");
     }
