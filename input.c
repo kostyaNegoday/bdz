@@ -37,23 +37,36 @@ int inputReadline(FILE *stream, char *buffer, int cap) {
     }
     
     buffer[used] = '\0';
-    return used = 0?0:2;
+    return used = 0?0:-2;
 
 }
 
-//проверяет можно ли принять ввод и возвращает прошел ли он
+//проверяет можно ли принять ввод цифр и возвращает прошел ли он
 int inputParse(char *text, int min, int max, int *outValue){
     if (text==NULL||outValue==NULL||min>max) return 0;
-    while (isspace((char)*text)) ++text;
-    if(*text=='\0') return 0;
-    
-    errno = 0;
-    char *end;
-    long val = strtol(text,&end,10);
-    if(end==text||errno==ERANGE||val<INT_MIN||val>INT_MAX) return 0;
-    while (isspace((char)*end)) ++end;
-    if(*end!='\0'||val<min||val>max)return 0;
+    while (inputIsSpace(*text)) ++text;
 
-    *outValue = (int)val;
+    int neg = *text == '-';
+    if(*text == '+'||*text=='-') ++text;
+    if (*text <'0'||*text > '9') return 0;
+
+    int num = 0;
+    int lim = neg?INT_MIN: - INT_MAX;
+
+    while (*text >= '0'&&*text <= '9'){
+        int dig = *text - '0';
+        if(num<lim/10) return 0;
+        num *=10;
+        if(num <lim+dig) return 0;
+        num -= dig;
+        ++text;
+    }
+
+    while (inputIsSpace(*text)) ++text;
+    if(!neg) num = -num;
+    if (*text != '\0'||num<min||num>max) return 0;
+
+    *outValue = num;
     return 1;
+
 }

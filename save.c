@@ -42,16 +42,15 @@ int saveMakePath(char *name, char *path, char cap) {
     if (name == NULL || path == NULL || cap <= 0) return 0;
     size_t length = strlen(name);
     if (length == 0 || length >= SAVENAMECAP) return 0;
-    if (sizeof SAVE_DIR - 1 + length + sizeof EXTENTION > (size_t)cap)
-        return 0;
-    for (size_t i = 0; i < length; ++i) {
-        unsigned char ch = (unsigned char)name[i];
-        if (!isalnum(ch) && ch != '_' && ch != '-') return 0;
+
+    for (int i = 0; i < length; ++i) {
+        char ch = name[i];
+        int letter = (ch >= 'A' && ch <= 'Z') ||(ch >= 'a' && ch <= 'z');
+        int digit = ch >= '0' && ch <= '9';
+        if (!letter && !digit && ch != '_' && ch != '-') return 0;
     }
-    strcpy(path, SAVE_DIR);
-    strcat(path, name);
-    strcat(path, EXTENTION);
-    return 1;
+    int written = snprintf(path, (size_t)cap, "%s%s%s", SAVE_DIR, name, EXTENTION);
+    return written >= 0 && written < cap;
 }
 
 
@@ -59,41 +58,27 @@ int saveMakePath(char *name, char *path, char cap) {
 заголовок, колво игроков, кто сейчас ходит, айдишники карт в колоде,
 имена игроков и айдишники карт в руке каждого на момент загрузки сохранения
 */
-int saveWrite(char *path, game *game){
-    size_t lengh = strlen(path);
-    char *temppat = malloc(lengh+ sizeof ".tmp");
-    if (temppat==NULL) return 0;
-    memcpy(temppat, path, lengh);
-    memcpy(temppat+lengh, ".tmp", sizeof ".tmp");
+int saveWrite(char *path, game *game) {
+    FILE *file = fopen(path, "w");
+    if (file == NULL) return 0;
 
-    FILE *file = fopen(temppat, "w");
-    if (file == NULL){
-        free(temppat);
-        return 0;
-
-    }
-
-    int ok = fprintf(file, "GAME21 %d\n", SAVEFORMAT)>=0;
+    int ok = fprintf(file, "GAME21 %d\n", SAVEFORMAT) >= 0;
     if (ok) ok = writeNum(file, game->numPlayers);
     if (ok) ok = writeNum(file, game->phase);
     if (ok) ok = writeNum(file, game->currentPlayer);
     if (ok) ok = writeCardList(file, game->deck.count, game->deck.top);
-    for (int i = 0; ok&&i<game->numPlayers;++i){
+
+    for (int i = 0; ok && i < game->numPlayers; ++i) {
         player *player = &game->players[i];
-        ok = fprintf(file, "%s\n", player->name)>=0;
+        ok = fprintf(file, "%s\n", player->name) >= 0;
         if (ok) ok = writeNum(file, player->wins);
         if (ok) ok = writeNum(file, player->enough);
         if (ok) ok = writeNum(file, player->toomuch);
-        if (ok) ok= writeCardList(file, player->hand.count, player->hand.head);
-
+        if (ok) ok = writeCardList(file, player->hand.count, player->hand.head);
     }
 
-    if (fclose(file)!=0) ok=0;
-    if(ok&&rename(temppat, path)!=0) ok = 0;
-    if (!ok) remove(temppat);
-    free(temppat);
+    if (fclose(file) != 0) ok = 0;
     return ok;
-
 }
 
 
@@ -110,15 +95,24 @@ int saveLoad(char *path, game *g){
     char line[128];
     char expected[32];
     snprintf(expected, sizeof expected, "GAME21 %d", SAVEFORMAT);
-    int ok = inputReadline(file, line, (int)sizeof line) == 1&&strcmp(line,expected)==0;
-    if(ok) ok = readNum(file,MINPLAYERS, MAXPLAYERS, &loaded.numPlayers);
-    if(ok) ok = readNum(file,PLAYING, GAMEOVER, &loaded.phase);
-    if(ok) ok = readNum(file,-1, MAXPLAYERS-1, &loaded.currentPlayer);
-    
-    if (ok){
-        loaded.players = calloc((size_t)loaded.numPlayers, sizeof *loaded.players);
-        if (loaded.players==NULL) ok =0;
-
+    int ok = inputReadline(file, line, (int)sizeof line) == 1;
+    if (ok) {
+        int i = 0;
+        while (line[i] == expected[i] && expected[i] != '\0') ++i;
+        ok = line[i] == expected[i];
+    }
+    if (ok) ok = readNum(file, MINPLAYERS, MAXPLAYERS, &loaded.numPlayers);
+    if (ok) ok = readNum(file, PLAYING, GAMEOVER, &loaded.phase);
+    if (ok) ok = readNum(file, -1, MAXPLAYERS - 1, &loaded.currentPlayer);    
+    if (ok) {
+        loaded.players = malloc((size_t)loaded.numPlayers * sizeof *loaded.players);
+        if (loaded.players == NULL) {
+            ok = 0;
+        } else {
+            for (int i = 0; i < loaded.numPlayers; ++i) {
+                loaded.players[i] = (player){0};
+            }
+        }
     }
 
     int deckCount = 0;
@@ -133,7 +127,11 @@ int saveLoad(char *path, game *g){
 
     for (int i = 0; ok&&i<loaded.numPlayers;++i){
         player *player = &loaded.players[i];
-        ok = inputReadline(file, player->name, MAXNAME)==1&&player->name[0]!='\0'&&strchr(player->name, '\r')==NULL;
+        ok = inputReadline(file, player->name, MAXNAME) == 1 &&
+        player->name[0] != '\0';
+        for (char *ch = player->name; ok && *ch != '\0'; ++ch) {
+            if (*ch == '\r') ok = 0;
+        }
         if (ok) ok = readNum(file,0,MAXWINS, &player->wins);
         if (ok) ok = readNum(file,0,1, &player->enough);
         if (ok) ok = readNum(file,0,1, &player->toomuch);
@@ -150,15 +148,15 @@ int saveLoad(char *path, game *g){
     }
 
     if (ok) {
-        int ch;
-        while ((ch = fgetc(file)) != EOF && isspace(ch)) {
-        }
-        if (ch != EOF) {
-            fputs("В конце сохранения есть лишние символы\n", stderr);
-            ok = 0;
-        } else if (ferror(file)) {
-            fputs("Ошибка при чтении сохранения\n", stderr);
-            ok = 0;
+        if (ok) {
+            char byte;
+            while (fread(&byte, 1, 1, file) == 1) {
+                if (!inputIsSpace(byte)) {
+                    fprintf(stderr, "В конце сохранения есть лишние символы\n");
+                    ok = 0;
+                    break;
+                }
+            }
         }
     }
 
