@@ -2,9 +2,10 @@
 #include <stdlib.h>
 
 //инициализация руки игрока
-void handinit(hand *hand) {
-    hand->head = NULL;
-    hand->count = 0;
+hand handinit(hand hand) {
+    hand.head = NULL;
+    hand.count = 0;
+    return hand;
 }
 
 //функция добавляет карту в руку игрока но так чтобы они оставались отсор ированными
@@ -47,17 +48,17 @@ int handscore(hand *hand) {
 
 
 //забирает руку игрока но оставляя нодлист в памяти
-CardNode *handtakeall(hand *hand) {
-    if (hand==NULL)return NULL;
-    CardNode *head =hand->head;
-    handinit(hand);
+CardNode *handtakeall(hand *h) {
+    if (h == NULL) return NULL;
+    CardNode *head = h->head;
+    *h = handinit(*h);
     return head;
 }
 
 
 //очищает в буффере поля руки игрока
-void handclear(hand *hand){
-    if (hand ==NULL) return;
-    freeCardNode(hand->head);
-    handinit(hand);
+void handclear(hand *h) {
+    if (h == NULL) return;
+    CardNode *head = handtakeall(h);
+    freeCardNode(head);
 }

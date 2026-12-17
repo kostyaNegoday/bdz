@@ -172,6 +172,7 @@ int main(void){
     srand(time(NULL));
     game game = {0};
     char savePath[SAVEPATHCAP];
+    int saveEnabled = 0;
 
     for (;;){
         if (game.numPlayers == 0) {
@@ -181,7 +182,8 @@ int main(void){
             if(!askNum(0,2, &choice)||choice == 0) break;
             if (choice == 2){
                 if(!askSave(savePath, (int)sizeof savePath)) break;
-                if(!saveLoad(savePath, &game)) puts("Сохранение не найдено");
+                saveEnabled = saveLoad(savePath, &game);
+                if (!saveEnabled) puts("сохранение не найдено");  
                 continue;
             }
 

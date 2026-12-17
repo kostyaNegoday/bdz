@@ -1,11 +1,15 @@
 TARGET = game21
 PREFIX = $(HOME)/.local/bin
 
+.PHONY: all make run clean install uninstall
 
 game21: *.c *.h
 	cc *.c -o $(TARGET)
 
-.PHONY: all make run clean install uninstall
+start: $(TARGET)
+	cc *.c -o $(TARGET)
+	./$(TARGET)
+
 
 install: $(TARGET)
 	install ./$(TARGET) "$(PREFIX)"

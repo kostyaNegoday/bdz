@@ -7,7 +7,7 @@ typedef struct {
     int count;
 } hand;
 
-void handinit(hand *hand);
+hand handinit(hand h);
 int handsorted(hand *hand, CardNode *node);
 int handscore(hand *hand);
 CardNode *handtakeall(hand *hand);

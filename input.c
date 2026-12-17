@@ -26,7 +26,7 @@ int inputReadline(FILE *stream, char *buffer, int cap) {
     while(fread(&byte, 1, 1, stream)==1){
         if (byte == '\n'){
             buffer[used] = '\0';
-            return tooL||hasNul;
+            return (tooL || hasNul) ? -1 : 1;
         }
         if (byte == '\0') hasNul = 1;
         if (used < cap-1){
