@@ -74,6 +74,7 @@ int saveWrite(char *path, game *game) {
         if (ok) ok = writeNum(file, player->wins);
         if (ok) ok = writeNum(file, player->enough);
         if (ok) ok = writeNum(file, player->toomuch);
+        if (ok) ok = writeNum(file, player->shufflesUsed);
         if (ok) ok = writeCardList(file, player->hand.count, player->hand.head);
     }
 

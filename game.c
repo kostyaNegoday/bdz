@@ -227,7 +227,7 @@ int gameValidate(game *g){
             (player->enough != 0 && player->enough != 1) ||
             (player->toomuch != 0 && player->toomuch != 1) ||
             (player->enough && player->toomuch)) return 0;
-        if (player->wins>=MAXWINS) matchWinner = 1;
+        if (player->shufflesUsed < 0 || player->shufflesUsed > MAXSHUFFLES) matchWinner = 1;
         if (activeplayer(player)) active = 1;
 
         int handCount = checkCardList(player->hand.head, seen, 1, &last);

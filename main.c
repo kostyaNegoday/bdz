@@ -94,8 +94,8 @@ void showState(game *game){
     fprintf(stdout, "Карт в колоде %d\n", game->deck.count);
     for (int i =0;i< game->numPlayers; ++i){
         player *player = &game->players[i];
-        fprintf(stdout, "%d. %s - побед: %d; рука: ",
-                i + 1, player->name, player->wins);
+        fprintf(stdout, "%d. %s - побед: %d; карт: %d; рука: ",
+                i + 1, player->name, player->wins, player->hand.count);
         showHand(&player->hand);
         if(player->toomuch){
             fprintf(stdout, "  Перебор, вы выбыли!");
@@ -227,12 +227,11 @@ int main(void){
 
         if (game.phase == ROUNDOVER) {
             if (saveEnabled) {
-            puts("1 - следующий раунд, 2 - сохранить игру, 0 - выход");
+                puts("1 - следующий раунд, 2 - сохранить игру, 0 - выход");
             } else {
                 puts("1 - следующий раунд, 0 - выход");
             }
-            if (!askNum(0, saveEnabled ?2:1, &choice)|| choice == 0) break;
-            if (!askNum(0,2,&choice)|| choice == 0) break;
+            if (!askNum(0, saveEnabled ? 2 : 1, &choice) || choice == 0) break;
             if (choice == 2){
                 manualSave(savePath, &game);
             } else if (gameNextround(&game) == GAMEOK) {
@@ -243,14 +242,12 @@ int main(void){
             continue;
         }
 
-        puts("1 - вщять карту, 2 - хватит, 3 - перемешать, 4 - сохранить, 0 - выход");
-        if(!askNum(0,4,&choice)||choice == 0) break;
         if (saveEnabled) {
-        puts("1 - взять карту, 2 - хватит, 3 - перемешать, 4 - сохранить, 0 - выход");
+            puts("1 - взять карту, 2 - хватит, 3 - перемешать, 4 - сохранить, 0 - выход");
         } else {
             puts("1 - взять карту, 2 - хватит, 3 - перемешать, 0 - выход");
         }
-        if (!askNum(0, saveEnabled?4:3, &choice) ||choice == 0) break;
+        if (!askNum(0, saveEnabled ? 4 : 3, &choice) || choice == 0) break;
         if (choice == 4){
             manualSave(savePath, &game);
             continue;
@@ -270,6 +267,8 @@ int main(void){
         }
         if (res == GAMEOK){
             if (saveEnabled) autoSave(savePath, &game);
+        }else if (res == SHUFFLELIMIT){
+            puts("у этого игрока закончились перемешивания");
         } else if (res == NOMEMORY){
             puts("Недостаточно памяти");
         } else if (res == EMPTYDECK) {
