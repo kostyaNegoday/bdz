@@ -113,14 +113,12 @@ int gameNew(game *g, char *names[], int count){
     
     for (int i = 0; i < count; ++i) {
         fresh.players[i] = (player){0};
-        snprintf(fresh.players[i].name, sizeof fresh.players[i].name,
-                 "%s", names[i]);
+        snprintf(fresh.players[i].name, sizeof fresh.players[i].name, "%s", names[i]);
     }
     if (!deckinit(&fresh.deck) || !deckshuffle(&fresh.deck)){
         gameDestroy(&fresh);
         return NOMEMORY;
     }
-
     for (int i =0; i< count;++i){
         handsorted(&fresh.players[i].hand, deckdraw(&fresh.deck));
     }
@@ -158,9 +156,14 @@ int gameStand(game *g){
 }
 
 //перемешивает карты которые сейчас находятся в колоде
-int gameShuffle(game *g){
-    if(g == NULL||!gameValidate(g)||g->phase!=PLAYING) return GAMEFAILED;
-    return deckshuffle(&g->deck) ? GAMEOK : NOMEMORY;
+int gameShuffle(game *g) {
+    player *p = currentActivePlayer(g);
+    if (p == NULL) return GAMEFAILED;
+    if (p->shufflesUsed >= MAXSHUFFLES) return SHUFFLELIMIT;
+    if (g->deck.count < 2) return GAMEFAILED;
+    if (!deckshuffle(&g->deck)) return NOMEMORY;
+    ++p->shufflesUsed;
+    return GAMEOK;
 }
 
 
@@ -175,7 +178,10 @@ int gameNextround(game *g){
     game fresh = {0};
     int res = gameNew(&fresh,names,g->numPlayers);
     if(res!=GAMEOK) return res;
-    for (int i=0; i<g->numPlayers;++i) fresh.players[i].wins = g->players[i].wins;
+    for (int i = 0; i < g->numPlayers; ++i) {
+        fresh.players[i].wins = g->players[i].wins;
+        fresh.players[i].shufflesUsed = g->players[i].shufflesUsed;
+    }
     gameDestroy(g);
     *g = fresh;
     return GAMEOK;

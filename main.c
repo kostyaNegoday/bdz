@@ -202,13 +202,16 @@ int main(void){
                 }
                 names[i] = nameStorage[i];
             }
-            if(!compl||!askSave(savePath, (int)sizeof savePath)) break;
+            if (!compl) break;
+            puts("cохранять матч? 1 - да, 0 - игрть без сохранения");
+            if (!askNum(0, 1, &saveEnabled)) break;
+            if (saveEnabled && !askSave(savePath, (int)sizeof savePath)) break;
             int res = gameNew(&game, names, count);
             if(res != GAMEOK){
                 puts("Не удалось создать матч");
                 continue;
             }
-            autoSave(savePath, &game);
+            if (saveEnabled) autoSave(savePath, &game);
             continue;
         }
 
@@ -223,12 +226,17 @@ int main(void){
         }
 
         if (game.phase == ROUNDOVER) {
+            if (saveEnabled) {
             puts("1 - следующий раунд, 2 - сохранить игру, 0 - выход");
+            } else {
+                puts("1 - следующий раунд, 0 - выход");
+            }
+            if (!askNum(0, saveEnabled ?2:1, &choice)|| choice == 0) break;
             if (!askNum(0,2,&choice)|| choice == 0) break;
             if (choice == 2){
                 manualSave(savePath, &game);
             } else if (gameNextround(&game) == GAMEOK) {
-                autoSave(savePath, &game);
+                if (saveEnabled) autoSave(savePath, &game);
             } else {
                 puts("Не удалось начать следующий раунд");
             }
@@ -237,6 +245,12 @@ int main(void){
 
         puts("1 - вщять карту, 2 - хватит, 3 - перемешать, 4 - сохранить, 0 - выход");
         if(!askNum(0,4,&choice)||choice == 0) break;
+        if (saveEnabled) {
+        puts("1 - взять карту, 2 - хватит, 3 - перемешать, 4 - сохранить, 0 - выход");
+        } else {
+            puts("1 - взять карту, 2 - хватит, 3 - перемешать, 0 - выход");
+        }
+        if (!askNum(0, saveEnabled?4:3, &choice) ||choice == 0) break;
         if (choice == 4){
             manualSave(savePath, &game);
             continue;
@@ -255,7 +269,7 @@ int main(void){
                 break;
         }
         if (res == GAMEOK){
-            autoSave(savePath, &game);
+            if (saveEnabled) autoSave(savePath, &game);
         } else if (res == NOMEMORY){
             puts("Недостаточно памяти");
         } else if (res == EMPTYDECK) {

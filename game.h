@@ -3,6 +3,8 @@
 #include "deck.h"
 #include "hand.h"
 
+#define SHUFFLELIMIT -3
+#define MAXSHUFFLES 2
 #define MAXPLAYERS 10
 #define MINPLAYERS 2
 #define MAXNAME 64
@@ -21,6 +23,7 @@ typedef struct {
     int wins;
     int enough;
     int toomuch;
+    int shufflesUsed;
 } player;
 
 typedef struct{
