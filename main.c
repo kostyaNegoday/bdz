@@ -38,7 +38,7 @@ int askText(char *pr, char *txt, int cap){
         }
 
         if (res == -1){
-            fprintf(stdout, "Введите строку до %d байт без нулевых байтов\n",
+            printf("Введите строку до %d байт без нулевых байтов\n",
                     cap - 1);
             continue;
         }
@@ -78,12 +78,12 @@ int askSave(char *path, int cap){
 */
 void showHand(hand *hand){
     if(hand->head ==NULL){
-        fprintf(stdout, "Не осталось карт");
+        printf("Не осталось карт");
         return;
     }
     for (CardNode *node = hand->head; node!=NULL; node = node->next){
-        fprintf(stdout, "%s%s", cardrankname(node->card), cardsuitname(node->card));
-        if (node->next != NULL) fprintf(stdout, ", ");
+        printf("%s%s", cardrankname(node->card), cardsuitname(node->card));
+        if (node->next != NULL) printf(", ");
     }
 }
 
@@ -91,23 +91,23 @@ void showHand(hand *hand){
 //бля если коротко то показывает состояние игры и выводит его в терминал
 void showState(game *game){
     puts("\nИгра в 21");
-    fprintf(stdout, "Карт в колоде %d\n", game->deck.count);
+    printf("Карт в колоде %d\n", game->deck.count);
     for (int i =0;i< game->numPlayers; ++i){
         player *player = &game->players[i];
-        fprintf(stdout, "%d. %s - побед: %d; карт: %d; рука: ",
+        printf("%d. %s - побед: %d; карт: %d; рука: ",
                 i + 1, player->name, player->wins, player->hand.count);
         showHand(&player->hand);
         if(player->toomuch){
-            fprintf(stdout, "  Перебор, вы выбыли!");
+            printf("  Перебор, вы выбыли!");
 
         } else{
-            fprintf(stdout, "; очки: %d ", handscore(&player->hand));
-            if (player->enough) fprintf(stdout, "; хватит");
+            printf("; очки: %d ", handscore(&player->hand));
+            if (player->enough) printf("; хватит");
         }
         puts("");
     }
     if (game->phase == PLAYING){
-        fprintf(stdout, "Сейчас ходит: %s\n",
+        printf("Сейчас ходит: %s\n",
                 game->players[game->currentPlayer].name);
 
     }else{
@@ -116,12 +116,14 @@ void showState(game *game){
             puts("Раунд закончен без победителя");
 
         } else{
-            fprintf(stdout, "Победители раунда набравшие %d очков: ", best);
+            printf("Победители раунда набравшие %d очков: ", best);
             int first = 1;
-            for (int i =0; i < game->numPlayers; ++i){
-                if(gameRoundWinner(game, i)){
-                    fprintf(stdout, "%s%s", first ? "" : ", ",
-                            game->players[i].name);
+            for (int i = 0; i < game->numPlayers; ++i) {
+                if (gameRoundWinner(game, i)) {
+                    if (!first) {
+                        printf(", ");
+                    }
+                    printf("%s", game->players[i].name);
                     first = 0;
                 }
             }
@@ -129,11 +131,11 @@ void showState(game *game){
         }
 
         if (game->phase == GAMEOVER){
-            fprintf(stdout, "Победители матча: ");
+            printf("Победители матча: ");
             int first = 1;
             for (int i =0; i< game->numPlayers; ++i){
                 if (game->players[i].wins >= MAXWINS){
-                    fprintf(stdout, "%s%s", first ? "" : ", ",
+                    printf("%s%s", first ? "" : ", ",
                             game->players[i].name);
                     first = 0;
                 }
@@ -155,7 +157,7 @@ void autoSave(char *path, game *game){
 //ручное сохранение игры, вызывается в моменты когда пользователь выбирает сохранить игру
 void manualSave(char *path, game *game){
     if(saveWrite(path, game)){
-        fprintf(stdout, "Игра сохранена в %s\n", path);
+        printf("Игра сохранена в %s\n", path);
     }else{
         puts("Ошибка сохранения");
     }
