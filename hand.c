@@ -8,7 +8,7 @@ hand handinit(hand hand) {
     return hand;
 }
 
-//функция добавляет карту в руку игрока но так чтобы они оставались отсор ированными
+//функция добавляет карту в руку игрока но так чтобы они оставались отсортированными
 int handsorted(hand *hand, CardNode *node) {
     if (hand == NULL|| node== NULL || !validcard(node->card)) return 0;
     CardNode **place = &hand->head;

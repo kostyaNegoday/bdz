@@ -9,8 +9,9 @@
 
 
 int saveMakePath(char *name, char *path, char cap);
-int saveWrite(char *path, game *game);
-int saveLoad(char *path, game *game);
+char *saveWrite(char *path, game *game);
+int saveList(void);
+char *saveLoad(char *path, game *game);
 
 
 

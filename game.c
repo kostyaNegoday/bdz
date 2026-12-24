@@ -96,7 +96,7 @@ void gameDestroy (game *g){
 }
 
 //собирает новую игру и возвращает ее состояние
-int gameNew(game *g, char *names[], int count){
+gameResult gameNew(game *g, char *names[], int count){
     if (g == NULL || names == NULL || count < MINPLAYERS ||count >MAXPLAYERS||g->players !=NULL||g->deck.top !=NULL||g->numPlayers!=0) return GAMEFAILED;
     for (int i = 0; i < count; ++i) {
         if (names[i] == NULL || strlen(names[i]) >= MAXNAME) return GAMEFAILED;
@@ -128,7 +128,7 @@ int gameNew(game *g, char *names[], int count){
 
 
 //выполняет действие взять карту и возвращает состояние игры которую функция принимает после выполнения действия
-int gameDraw(game *g){
+gameResult gameDraw(game *g){
     player *player = currentActivePlayer(g);
     if(player == NULL)return GAMEFAILED;
     CardNode *node =deckdraw(&g->deck);
@@ -147,7 +147,7 @@ int gameDraw(game *g){
 
 
 //выполняет действие хватит когда игрок не хочет больше брать карт и также возвращает состояние игры после выполненного действия
-int gameStand(game *g){
+gameResult gameStand(game *g){
     player *player = currentActivePlayer(g);
     if(player == NULL) return GAMEFAILED;
     player->enough = 1;
@@ -156,7 +156,7 @@ int gameStand(game *g){
 }
 
 //перемешивает карты которые сейчас находятся в колоде
-int gameShuffle(game *g) {
+gameResult gameShuffle(game *g) {
     player *p = currentActivePlayer(g);
     if (p == NULL) return GAMEFAILED;
     if (p->shufflesUsed >= MAXSHUFFLES) return SHUFFLELIMIT;
@@ -171,12 +171,12 @@ int gameShuffle(game *g) {
 с нулевыми полями, присваивает ей действующих игроков, их имена и количество
 и коилчество побед, потом очищает старую игру
 */
-int gameNextround(game *g){
+gameResult gameNextround(game *g){
     if (g == NULL||!gameValidate(g)||g->phase!=ROUNDOVER) return GAMEFAILED;
     char *names[MAXPLAYERS];
     for(int i = 0; i<g->numPlayers;++i)names[i]=g->players[i].name;
     game fresh = {0};
-    int res = gameNew(&fresh,names,g->numPlayers);
+    gameResult res = gameNew(&fresh,names,g->numPlayers);
     if(res!=GAMEOK) return res;
     for (int i = 0; i < g->numPlayers; ++i) {
         fresh.players[i].wins = g->players[i].wins;

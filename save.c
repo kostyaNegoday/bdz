@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include<stdlib.h>
 #include <string.h>
+#include <dirent.h>
 
 //записывает число в файл сохранения
 int writeNum(FILE *file, int number){
@@ -53,14 +54,34 @@ int saveMakePath(char *name, char *path, char cap) {
     return written >= 0 && written < cap;
 }
 
+int saveList(void){
+    DIR *dir = opendir(SAVE_DIR);
+    if (dir == NULL){
+        perror("Ошибка открытия папки сохранений");
+        return -1;
+    }
+    struct dirent *entry;
+    int count = 0;
+    int ext = (int)strlen(EXTENTION);
+    while ((entry = readdir(dir)) != NULL){
+        char *name = entry->d_name;
+        int length = (int)strlen(name);
+        if (length <= ext) continue;
+        if (strcmp(name + length - ext, EXTENTION) != 0) continue;
+        printf("%d. %.*s\n", ++count, length - ext, name);
+    }
+    closedir(dir);
+    return count;
+}
 
 /*записывает в файл сохранения все необходимые сведения об игре:
 заголовок, колво игроков, кто сейчас ходит, айдишники карт в колоде,
 имена игроков и айдишники карт в руке каждого на момент загрузки сохранения
 */
-int saveWrite(char *path, game *game) {
+char *saveWrite(char *path, game *game) {
+    if (path == NULL||game==NULL) return "неверные параметры сохранения";
     FILE *file = fopen(path, "w");
-    if (file == NULL) return 0;
+    if (file == NULL) return "не удалось открыть файл для записи";
 
     int ok = fprintf(file, "GAME21 %d\n", SAVEFORMAT) >= 0;
     if (ok) ok = writeNum(file, game->numPlayers);
@@ -78,8 +99,12 @@ int saveWrite(char *path, game *game) {
         if (ok) ok = writeCardList(file, player->hand.count, player->hand.head);
     }
 
+
+    if (ferror(file)) ok = 0;
     if (fclose(file) != 0) ok = 0;
-    return ok;
+
+    if (!ok) return "oшибка записи сохранения";
+    return NULL;
 }
 
 
@@ -87,10 +112,10 @@ int saveWrite(char *path, game *game) {
 ссчитывает все поля из файла сохранения и выгружает их в нулевую структуру новосозданной игры
 которая считается актуальной на время загрузки сохранения
 */
-int saveLoad(char *path, game *g){
-    if (path==NULL||g==NULL) return 0;
+char *saveLoad(char *path, game *g){
+    if (path==NULL||g==NULL) return "неверные параметры загрузки";
     FILE *file = fopen(path, "r");
-    if (file ==NULL) return 0;
+    if (file ==NULL) return "не удалось открыть файл сохранения";
 
     game loaded = {0};
     char line[128];
@@ -102,8 +127,10 @@ int saveLoad(char *path, game *g){
         while (line[i] == expected[i] && expected[i] != '\0') ++i;
         ok = line[i] == expected[i];
     }
+    int phase;
     if (ok) ok = readNum(file, MINPLAYERS, MAXPLAYERS, &loaded.numPlayers);
-    if (ok) ok = readNum(file, PLAYING, GAMEOVER, &loaded.phase);
+    if (ok) ok = readNum(file, PLAYING, GAMEOVER, &phase);
+    if (ok) loaded.phase = (gamePhase)phase;
     if (ok) ok = readNum(file, -1, MAXPLAYERS - 1, &loaded.currentPlayer);    
     if (ok) {
         loaded.players = malloc((size_t)loaded.numPlayers * sizeof *loaded.players);
@@ -136,6 +163,7 @@ int saveLoad(char *path, game *g){
         if (ok) ok = readNum(file,0,MAXWINS, &player->wins);
         if (ok) ok = readNum(file,0,1, &player->enough);
         if (ok) ok = readNum(file,0,1, &player->toomuch);
+        if (ok) ok = readNum(file, 0, MAXSHUFFLES, &player->shufflesUsed);
         int handCount = 0;
         if(ok) ok = readNum(file, 0,CARDCOUNT, &handCount);
         
@@ -161,14 +189,19 @@ int saveLoad(char *path, game *g){
         }
     }
 
-    if (fclose(file)!=0) ok =0;
-    if(ok) ok =gameValidate(&loaded);
-    if(!ok){
+    char *error = NULL;
+    if (ferror(file))
+        error = "Ошибка чтения файла";
+    if (fclose(file) != 0 && !error)
+        error = "Ошибка закрытия файла";
+    if (!error && (!ok || !gameValidate(&loaded)))
+        error = "Не удалось загрузить данные сохранения";
+    if (error){
         gameDestroy(&loaded);
-        return 0;
+        return error;
     }
     gameDestroy(g);
     *g = loaded;
-    return 1;
+    return NULL;    
 }
 

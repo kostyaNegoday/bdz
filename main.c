@@ -38,8 +38,7 @@ int askText(char *pr, char *txt, int cap){
         }
 
         if (res == -1){
-            printf("Введите строку до %d байт без нулевых байтов\n",
-                    cap - 1);
+            printf("Введите строку до %d символов\n",cap - 1);
             continue;
         }
 
@@ -146,20 +145,55 @@ void showState(game *game){
 }
 
 
+void showRes(game *game){
+    if (game == NULL || game->players == NULL || game->numPlayers == 0) return;
+
+    puts("\n итоги матча: ");
+    int best = 0;
+
+    for(int i =0; i< game->numPlayers;i++){
+        player *player = &game->players[i];
+        printf("%d. %s - побед: %d\n", i+1, player->name, player->wins);
+        if (player->wins >best) best = player->wins;
+    }
+
+    if (best == 0){
+        puts("пока никто не выиграл ни одного раунда");
+        return;
+    }
+
+    if (game->phase == GAMEOVER){
+        printf("победители матча: ");
+    }else{
+        printf("лидеры матча: ");
+    }
+
+    int first = 1;
+    for (int i = 0; i < game->numPlayers; ++i){
+        if (game->players[i].wins == best){
+            printf("%s%s", first ? "" : ", ",
+                    game->players[i].name);
+            first = 0;
+        }
+    }
+    puts("");
+}
+
+
 //автосохранение игры, вызывается в начале каждого раунда, после действия игрока и после создания нового матча
 void autoSave(char *path, game *game){
-    if(!saveWrite(path, game)){
-        fprintf(stderr, "Не удалось обновить игру %s\n", path);
-    }
+    char *error = saveWrite(path, game);
+    if(error) fprintf(stderr, "%s\n", error);
 }
 
 
 //ручное сохранение игры, вызывается в моменты когда пользователь выбирает сохранить игру
 void manualSave(char *path, game *game){
-    if(saveWrite(path, game)){
-        printf("Игра сохранена в %s\n", path);
+    const char *error = saveWrite(path, game);
+    if (error){
+        fprintf(stderr, "%s\n", error);
     }else{
-        puts("Ошибка сохранения");
+        printf("Игра сохранена в %s\n", path);
     }
 }
 
@@ -183,9 +217,19 @@ int main(void){
             int choice;
             if(!askNum(0,2, &choice)||choice == 0) break;
             if (choice == 2){
+                puts("\nДоступные сохранения:");
+                int count = saveList();
+                if (count < 0) continue;
+                if (count == 0){
+                    puts("Сохранений нет");
+                    continue;
+                }
                 if(!askSave(savePath, (int)sizeof savePath)) break;
-                saveEnabled = saveLoad(savePath, &game);
-                if (!saveEnabled) puts("сохранение не найдено");  
+                char *error = saveLoad(savePath, &game);
+                saveEnabled = (error == NULL);
+                if(error){
+                    fprintf(stderr, "%s\n", error);
+                }
                 continue;
             }
 
@@ -208,7 +252,7 @@ int main(void){
             puts("cохранять матч? 1 - да, 0 - игрть без сохранения");
             if (!askNum(0, 1, &saveEnabled)) break;
             if (saveEnabled && !askSave(savePath, (int)sizeof savePath)) break;
-            int res = gameNew(&game, names, count);
+            gameResult res = gameNew(&game, names, count);
             if(res != GAMEOK){
                 puts("Не удалось создать матч");
                 continue;
@@ -249,13 +293,13 @@ int main(void){
         } else {
             puts("1 - взять карту, 2 - хватит, 3 - перемешать, 0 - выход");
         }
-        if (!askNum(0, saveEnabled ? 4 : 3, &choice) || choice == 0) break;
+        if (!askNum(0, saveEnabled ? 4:3, &choice) || choice == 0) break;
         if (choice == 4){
             manualSave(savePath, &game);
             continue;
         }
 
-        int res = GAMEFAILED;
+        gameResult res = GAMEFAILED;
         switch (choice){
             case 1:
                 res = gameDraw(&game);
@@ -281,6 +325,7 @@ int main(void){
 
 
     }
+    showRes(&game);
     gameDestroy(&game);
     puts("Игра завершена.");
 

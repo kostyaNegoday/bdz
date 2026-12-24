@@ -1,7 +1,7 @@
 TARGET = game21
 PREFIX = $(HOME)/.local/bin
 
-.PHONY: all make run clean install uninstall
+.PHONY: start make run clean install uninstall
 
 game21: *.c *.h
 	cc *.c -o $(TARGET)

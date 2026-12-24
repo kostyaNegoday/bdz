@@ -60,10 +60,10 @@ int deckshuffle(deck *deck){
         nodes[n++] = node;
     }
     for(int i = n - 1; i > 0; --i){
-        int j = rand()%(i + 1);
-        CardNode *tmp = nodes[i];
-        nodes[i] = nodes[j];
-        nodes[j] = tmp;
+        int j = rand() % (i + 1);
+        CardNode *tmp = *(nodes + i);
+        *(nodes + i) = *(nodes + j);
+        *(nodes + j) = tmp;
     }
 
     for (int i = 0; i < n - 1; i++) nodes[i]->next = nodes[i+1];
